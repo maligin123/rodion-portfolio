@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Rodion Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #111111;
+  --bg3: #161616;
+  --bg4: #1c1c1c;
+  --gold: #c9a96e;
+  --gold2: #e8c97e;
+  --text: #e8e4dc;
+  --muted: #6b6560;
+  --border: #222222;
+  --red: #c0392b;
+  --green: #27ae60;
+  --blue: #2980b9;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+}
+
+/* LOGIN SCREEN */
+#loginScreen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+
+#loginScreen::before {
+  content: 'ADMIN';
+  position: absolute;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 25vw;
+  font-weight: 300;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201,169,110,0.03);
+  pointer-events: none;
+  user-select: none;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.login-box {
+  width: 380px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 56px 44px;
+  position: relative;
+  z-index: 1;
+}
+
+.login-box::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+}
+
+.login-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 300;
+  text-align: center;
+  margin-bottom: 8px;
+  letter-spacing: 0.1em;
+}
+
+.login-logo span { color: var(--gold); }
+
+.login-sub {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  margin-bottom: 44px;
+}
+
+.login-field {
+  margin-bottom: 20px;
+}
+
+.login-field label {
+  display: block;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.login-field input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-bottom-color: rgba(201,169,110,0.3);
+  padding: 14px 16px;
+  color: var(--text);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.login-field input:focus { border-color: rgba(201,169,110,0.6); }
+
+.btn-login {
+  width: 100%;
+  padding: 16px;
+  background: none;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-login::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform: translateX(-101%);
+  transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+
+.btn-login:hover::before { transform: translateX(0); }
+.btn-login:hover { color: var(--bg); }
+.btn-login span { position: relative; z-index: 1; }
+
+.login-error {
+  font-size: 0.7rem;
+  color: var(--red);
+  text-align: center;
+  margin-top: 16px;
+  display: none;
+}
+
+/* ADMIN PANEL */
+#adminPanel { display: none; min-height: 100vh; }
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 32px 0;
+  position: fixed;
+  width: 240px;
+  top: 0;
+  bottom: 0;
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  padding: 0 24px 32px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.sidebar-logo .logo-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+}
+
+.sidebar-logo .logo-text span { color: var(--gold); }
+
+.sidebar-logo .logo-sub {
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.nav-section {
+  padding: 0 16px;
+  margin-bottom: 8px;
+}
+
+.nav-section-label {
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(107,101,96,0.5);
+  padding: 16px 8px 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.75rem;
+  color: var(--muted);
+  border: 1px solid transparent;
+  margin-bottom: 2px;
+}
+
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: var(--bg3); color: var(--gold); border-color: rgba(201,169,110,0.1); }
+
+.nav-item .ico { font-size: 1rem; width: 20px; text-align: center; }
+
+.sidebar-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0; right: 0;
+  padding: 20px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+}
+
+.btn-logout {
+  width: 100%;
+  padding: 10px;
+  background: none;
+  border: 1px solid rgba(192,57,43,0.3);
+  color: rgba(192,57,43,0.7);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-logout:hover { background: rgba(192,57,43,0.1); color: var(--red); }
+
+/* MAIN CONTENT */
+.admin-main {
+  margin-left: 240px;
+  padding: 40px;
+  min-height: 100vh;
+}
+
+.page-header {
+  margin-bottom: 40px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+}
+
+.page-title span { color: var(--gold); }
+
+.page-subtitle {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 4px;
+  letter-spacing: 0.1em;
+}
+
+/* TABS */
+.admin-tab { display: none; }
+.admin-tab.active { display: block; }
+
+/* CARDS / PANELS */
+.panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 32px;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, var(--gold), transparent);
+  opacity: 0.4;
+}
+
+.panel-title {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* FORM ELEMENTS */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.form-row.full { grid-template-columns: 1fr; }
+.form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field input,
+.field textarea,
+.field select {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-bottom-color: rgba(201,169,110,0.25);
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 300;
+  outline: none;
+  transition: border-color 0.3s;
+  width: 100%;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus { border-color: rgba(201,169,110,0.5); }
+
+.field textarea { height: 100px; resize: vertical; }
+
+.field select option { background: var(--bg3); }
+
+/* BUTTONS */
+.btn {
+  padding: 12px 28px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--bg);
+  border: 1px solid var(--gold);
+}
+
+.btn-gold:hover { background: var(--gold2); }
+
+.btn-outline {
+  background: none;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+.btn-outline:hover { background: rgba(201,169,110,0.1); }
+
+.btn-danger {
+  background: none;
+  border: 1px solid rgba(192,57,43,0.4);
+  color: rgba(192,57,43,0.8);
+}
+
+.btn-danger:hover { background: rgba(192,57,43,0.1); color: var(--red); }
+
+.btn-sm { padding: 8px 16px; font-size: 0.6rem; }
+
+.btn-group {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+/* CLOUDINARY URL INPUT */
+.cloudinary-input {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.cloudinary-input .field { flex: 1; }
+
+.url-preview {
+  width: 80px;
+  height: 56px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.url-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.url-preview .placeholder-text {
+  font-size: 0.55rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 8px;
+  letter-spacing: 0.1em;
+}
+
+/* WORKS LIST */
+.works-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.work-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 1fr 120px 80px;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  transition: border-color 0.3s;
+}
+
+.work-row:hover { border-color: rgba(201,169,110,0.2); }
+
+.work-row-thumb {
+  width: 80px;
+  height: 50px;
+  object-fit: cover;
+  background: var(--bg4);
+  display: block;
+}
+
+.work-row-title {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.work-row-cat {
+  font-size: 0.65rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.badge {
+  padding: 4px 12px;
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-radius: 0;
+}
+
+.badge-video { background: rgba(41,128,185,0.15); color: #5dade2; border: 1px solid rgba(41,128,185,0.3); }
+.badge-photo { background: rgba(39,174,96,0.15); color: #58d68d; border: 1px solid rgba(39,174,96,0.3); }
+.badge-design { background: rgba(201,169,110,0.15); color: var(--gold); border: 1px solid rgba(201,169,110,0.3); }
+
+.work-row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* STATS DASHBOARD */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--gold);
+  opacity: 0.3;
+}
+
+.stat-card .s-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.4rem;
+  font-weight: 300;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.stat-card .s-lbl {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* SAVE NOTIFICATION */
+.save-toast {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  background: var(--green);
+  color: white;
+  padding: 16px 28px;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  z-index: 999;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+.save-toast.show { display: flex; }
+
+/* SKILL LIST */
+.skill-edit-row {
+  display: grid;
+  grid-template-columns: 50px 1fr 160px 120px 60px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.skill-edit-row input {
+  background: var(--bg4);
+  border: 1px solid transparent;
+  color: var(--text);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.75rem;
+  padding: 8px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.skill-edit-row input:focus { border-color: rgba(201,169,110,0.4); }
+
+/* RANGE SLIDER */
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  outline: none;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--gold);
+  cursor: pointer;
+  border-radius: 0;
+}
+
+/* TABLE */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table td {
+  padding: 14px 16px;
+  font-size: 0.75rem;
+  border-bottom: 1px solid rgba(34,34,34,0.6);
+  vertical-align: middle;
+}
+
+.data-table tr:hover td { background: rgba(255,255,255,0.01); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .admin-layout { grid-template-columns: 1fr; }
+  .sidebar { position: relative; width: 100%; height: auto; padding: 20px 0; }
+  .sidebar-bottom { position: relative; }
+  .admin-main { margin-left: 0; padding: 24px; }
+  .form-row { grid-template-columns: 1fr; }
+  .form-row.triple { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .work-row { grid-template-columns: 60px 1fr auto; }
+  .work-row-cat, .badge { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- SAVE TOAST -->
+<div class="save-toast" id="saveToast">✓ Saved successfully</div>
+
+<!-- ==================== LOGIN ==================== -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">R<span>.</span>ODIN</div>
+    <div class="login-sub">Admin Panel · Secure Access</div>
+
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+
+    <button class="btn-login" onclick="doLogin()"><span>Enter Admin Panel</span></button>
+    <div class="login-error" id="loginErr">⚠ Invalid password</div>
+  </div>
+</div>
+
+<!-- ==================== ADMIN PANEL ==================== -->
+<div id="adminPanel">
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">R<span>.</span>ODIN</div>
+      <div class="logo-sub">Admin Panel</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Content</div>
+      <div class="nav-item active" onclick="showTab('dashboard')">
+        <span class="ico">◈</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showTab('works')">
+        <span class="ico">▤</span> Works / Projects
+      </div>
+      <div class="nav-item" onclick="showTab('about')">
+        <span class="ico">◉</span> About Me
+      </div>
+      <div class="nav-item" onclick="showTab('skills')">
+        <span class="ico">◫</span> Skills & Programs
+      </div>
+      <div class="nav-item" onclick="showTab('experience')">
+        <span class="ico">◷</span> Experience
+      </div>
+      <div class="nav-item" onclick="showTab('contact')">
+        <span class="ico">✉</span> Contacts
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Settings</div>
+      <div class="nav-item" onclick="showTab('site')">
+        <span class="ico">⚙</span> Site Settings
+      </div>
+      <div class="nav-item" onclick="showTab('social')">
+        <span class="ico">⬡</span> Social Links
+      </div>
+      <div class="nav-item" onclick="showTab('security')">
+        <span class="ico">⬟</span> Security
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <a href="index.html" target="_blank" style="display:block;text-align:center;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;margin-bottom:12px;transition:color 0.3s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--muted)'">
+        ↗ View Live Site
+      </a>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+
+    <!-- DASHBOARD -->
+    <div class="admin-tab active" id="tab-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard <span>·</span> Overview</div>
+          <div class="page-subtitle">Welcome back, Rodion</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="s-num" id="statWorksCount">6</div>
+          <div class="s-lbl">Total Projects</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-num" id="statSkillsCount">16</div>
+          <div class="s-lbl">Skills Listed</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-num">5</div>
+          <div class="s-lbl">Years Experience</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-num">3</div>
+          <div class="s-lbl">Experience Entries</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Quick Cloudinary Upload</div>
+        <p style="font-size:0.75rem;color:var(--muted);line-height:1.9;margin-bottom:20px;">
+          Paste a Cloudinary URL below to instantly add a new work to your portfolio. No code needed.
+        </p>
+        <div class="cloudinary-input">
+          <div class="field">
+            <label>Cloudinary URL (photo or video)</label>
+            <input type="url" id="quickUrl" placeholder="https://res.cloudinary.com/your-cloud/..." oninput="previewQuickUrl(this.value)">
+          </div>
+          <div class="url-preview" id="quickPreview">
+            <div class="placeholder-text">Preview</div>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:16px;">
+          <div class="field">
+            <label>Title</label>
+            <input type="text" id="quickTitle" placeholder="Project Title">
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select id="quickCat">
+              <option value="video">Video Editing</option>
+              <option value="photo">Photography</option>
+              <option value="design">Graphic Design</option>
+              <option value="motion">Motion Design</option>
+              <option value="commercial">Commercial</option>
+              <option value="camera">Cinematography</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="quickAddWork()">+ Add to Portfolio</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Recent Projects</div>
+        <table class="data-table" id="recentWorksTable">
+          <thead>
+            <tr>
+              <th>Preview</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Type</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="recentWorksTbody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- WORKS -->
+    <div class="admin-tab" id="tab-works">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Works <span>·</span> Projects</div>
+          <div class="page-subtitle">Manage your portfolio pieces</div>
+        </div>
+        <button class="btn btn-gold" onclick="showAddWorkForm()">+ Add New Work</button>
+      </div>
+
+      <!-- ADD WORK FORM -->
+      <div class="panel" id="addWorkForm" style="display:none;">
+        <div class="panel-title">Add New Work</div>
+
+        <div class="form-row">
+          <div class="field">
+            <label>Project Title</label>
+            <input type="text" id="wTitle" placeholder="My Awesome Project">
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select id="wCat">
+              <option value="video">Video Editing</option>
+              <option value="photo">Photography</option>
+              <option value="design">Graphic Design</option>
+              <option value="motion">Motion Design</option>
+              <option value="commercial">Commercial</option>
+              <option value="camera">Cinematography</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row full">
+          <div class="field">
+            <label>Cloudinary Image URL (thumbnail)</label>
+            <div class="cloudinary-input">
+              <div class="field" style="flex:1">
+                <input type="url" id="wThumb" placeholder="https://res.cloudinary.com/..." oninput="previewUrl('wThumb','wThumbPreview')">
+              </div>
+              <div class="url-preview" id="wThumbPreview">
+                <div class="placeholder-text">Preview</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row full">
+          <div class="field">
+            <label>Cloudinary Video URL (optional)</label>
+            <input type="url" id="wVideo" placeholder="https://res.cloudinary.com/...video.mp4">
+          </div>
+        </div>
+
+        <div class="form-row full">
+          <div class="field">
+            <label>Description</label>
+            <textarea id="wDesc" placeholder="Describe this project..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label>Tags (comma separated)</label>
+            <input type="text" id="wTags" placeholder="cinematic, brand, commercial">
+          </div>
+          <div class="field">
+            <label>Year</label>
+            <input type="text" id="wYear" placeholder="2024">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label>Client Name (optional)</label>
+            <input type="text" id="wClient" placeholder="Brand / Company">
+          </div>
+          <div class="field">
+            <label>Featured (show first)</label>
+            <select id="wFeatured">
+              <option value="no">No</option>
+              <option value="yes">Yes — Pin to Top</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="saveWork()">Save Work</button>
+          <button class="btn btn-outline" onclick="hideAddWorkForm()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- WORKS LIST -->
+      <div class="panel">
+        <div class="panel-title">All Works (<span id="worksTotal">0</span>)</div>
+        <div class="works-list" id="worksList"></div>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="admin-tab" id="tab-about">
+      <div class="page-header">
+        <div>
+          <div class="page-title">About <span>·</span> Me</div>
+          <div class="page-subtitle">Edit your personal information</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Personal Info</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="aName" value="Rodion">
+          </div>
+          <div class="field">
+            <label>Title / Roles</label>
+            <input type="text" id="aTitle" value="Editor · Graphic Designer · Cameraman">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Years of Experience</label>
+            <input type="number" id="aYears" value="5">
+          </div>
+          <div class="field">
+            <label>Projects Count (e.g. 120+)</label>
+            <input type="text" id="aProjects" value="120+">
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="field">
+            <label>Quote / Italic Bio</label>
+            <input type="text" id="aBio" value="I don't just edit footage — I sculpt time, rhythm, and emotion into a single coherent visual language.">
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="field">
+            <label>Main Text (paragraph)</label>
+            <textarea id="aText">With over 5 years of professional experience spanning video editing, graphic design, and cinematography, I bring a multi-disciplinary eye to every project.</textarea>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="field">
+            <label>Profile Photo (Cloudinary URL)</label>
+            <div class="cloudinary-input">
+              <div class="field" style="flex:1">
+                <input type="url" id="aPhoto" placeholder="https://res.cloudinary.com/..." oninput="previewUrl('aPhoto','aPhotoPreview')">
+              </div>
+              <div class="url-preview" id="aPhotoPreview">
+                <div class="placeholder-text">Photo</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="saveSection('about')">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="admin-tab" id="tab-skills">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Skills <span>·</span> Programs</div>
+          <div class="page-subtitle">Manage your tools and expertise</div>
+        </div>
+        <button class="btn btn-gold" onclick="addSkillRow()">+ Add Skill</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">All Skills (drag to reorder)</div>
+        <div style="display:grid;grid-template-columns:50px 1fr 160px 120px 60px;gap:12px;padding:8px 16px;margin-bottom:8px;">
+          <span style="font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)">Icon</span>
+          <span style="font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)">Name</span>
+          <span style="font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)">Level</span>
+          <span style="font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)">% (0-100)</span>
+          <span></span>
+        </div>
+        <div id="skillsList"></div>
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="saveSection('skills')">Save All Skills</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="admin-tab" id="tab-experience">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Experience <span>·</span> Career</div>
+          <div class="page-subtitle">Edit your professional timeline</div>
+        </div>
+        <button class="btn btn-gold" onclick="addExpEntry()">+ Add Entry</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Career Timeline</div>
+        <div id="expList"></div>
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="saveSection('experience')">Save Experience</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="admin-tab" id="tab-contact">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Contact <span>·</span> Info</div>
+          <div class="page-subtitle">Update your contact details</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Contact Details</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="cEmail" placeholder="rodion@email.com">
+          </div>
+          <div class="field">
+            <label>Phone Number</label>
+            <input type="tel" id="cPhone" placeholder="+7 000 000 00 00">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Location / City</label>
+            <input type="text" id="cLocation" placeholder="Moscow, Russia">
+          </div>
+          <div class="field">
+            <label>Status (availability)</label>
+            <select id="cStatus">
+              <option>Available for projects</option>
+              <option>Busy · Limited availability</option>
+              <option>Not available currently</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="saveSection('contact')">Save Contact Info</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SITE SETTINGS -->
+    <div class="admin-tab" id="tab-site">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Site <span>·</span> Settings</div>
+          <div class="page-subtitle">Global configuration</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">SEO & Identity</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Site Title (browser tab)</label>
+            <input type="text" id="sTitle" value="Rodion — Editor & Visual Designer">
+          </div>
+          <div class="field">
+            <label>Site Name (logo)</label>
+            <input type="text" id="sLogo" value="R.ODIN">
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="field">
+            <label>Meta Description (SEO)</label>
+            <textarea id="sMeta" style="height:70px;">Professional video editor, graphic designer and cameraman with 5 years of experience.</textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Accent Color</label>
+            <input type="color" id="sColor" value="#c9a96e" style="height:46px;cursor:pointer;">
+          </div>
+          <div class="field">
+            <label>Hero Availability Text</label>
+            <input type="text" id="sAvail" value="Available for projects · 2024">
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="saveSection('site')">Save Settings</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Hero Stats</div>
+        <div class="form-row triple">
+          <div class="field">
+            <label>Stat 1 Number</label>
+            <input type="text" id="stat1n" value="5">
+          </div>
+          <div class="field">
+            <label>Stat 1 Label</label>
+            <input type="text" id="stat1l" value="Years Exp.">
+          </div>
+        </div>
+        <div class="form-row triple">
+          <div class="field">
+            <label>Stat 2 Number</label>
+            <input type="text" id="stat2n" value="120+">
+          </div>
+          <div class="field">
+            <label>Stat 2 Label</label>
+            <input type="text" id="stat2l" value="Projects">
+          </div>
+        </div>
+        <div class="form-row triple">
+          <div class="field">
+            <label>Stat 3 Number</label>
+            <input type="text" id="stat3n" value="60+">
+          </div>
+          <div class="field">
+            <label>Stat 3 Label</label>
+            <input type="text" id="stat3l" value="Clients">
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="saveSection('stats')">Save Stats</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOCIAL -->
+    <div class="admin-tab" id="tab-social">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Social <span>·</span> Links</div>
+          <div class="page-subtitle">Your social media profiles</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Social Media</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Instagram URL</label>
+            <input type="url" id="soInsta" placeholder="https://instagram.com/yourname">
+          </div>
+          <div class="field">
+            <label>Telegram URL</label>
+            <input type="url" id="soTg" placeholder="https://t.me/yourname">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>YouTube URL</label>
+            <input type="url" id="soYt" placeholder="https://youtube.com/@yourname">
+          </div>
+          <div class="field">
+            <label>Behance URL</label>
+            <input type="url" id="soBe" placeholder="https://behance.net/yourname">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Vimeo URL</label>
+            <input type="url" id="soVm" placeholder="https://vimeo.com/yourname">
+          </div>
+          <div class="field">
+            <label>LinkedIn URL</label>
+            <input type="url" id="soLi" placeholder="https://linkedin.com/in/yourname">
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="saveSection('social')">Save Social Links</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECURITY -->
+    <div class="admin-tab" id="tab-security">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Security <span>·</span> Access</div>
+          <div class="page-subtitle">Change your admin password</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Change Password</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Current Password</label>
+            <input type="password" id="secCurrent" placeholder="Current password">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>New Password</label>
+            <input type="password" id="secNew" placeholder="New password">
+          </div>
+          <div class="field">
+            <label>Confirm New Password</label>
+            <input type="password" id="secConfirm" placeholder="Repeat new password">
+          </div>
+        </div>
+        <div id="secMsg" style="font-size:0.7rem;margin-top:8px;display:none;"></div>
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="changePassword()">Update Password</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Export & Backup</div>
+        <p style="font-size:0.75rem;color:var(--muted);line-height:2;margin-bottom:20px;">
+          Export all your portfolio data as JSON. Use this to backup or migrate to another server.
+        </p>
+        <div class="btn-group">
+          <button class="btn btn-outline" onclick="exportData()">⬇ Export Data (JSON)</button>
+          <button class="btn btn-outline" onclick="importDataPrompt()">⬆ Import Data (JSON)</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" style="color:var(--red)">Danger Zone</div>
+        <p style="font-size:0.75rem;color:var(--muted);line-height:2;margin-bottom:20px;">
+          Reset all content to defaults. This cannot be undone.
+        </p>
+        <button class="btn btn-danger" onclick="resetAll()">Reset All Content</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+</div>
+
+<script>
+// =====================
+// AUTH
+// =====================
+const ADMIN_PASS_KEY = 'rodion_admin_pass';
+
+function getPass() {
+  return localStorage.getItem(ADMIN_PASS_KEY) || 'rodion2024';
+}
+
+function doLogin() {
+  const val = document.getElementById('loginPass').value;
+  if (val === getPass()) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    loadAllData();
+  } else {
+    const err = document.getElementById('loginErr');
+    err.style.display = 'block';
+    setTimeout(() => err.style.display = 'none', 3000);
+  }
+}
+
+function doLogout() {
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+}
+
+function changePassword() {
+  const cur = document.getElementById('secCurrent').value;
+  const nw = document.getElementById('secNew').value;
+  const cf = document.getElementById('secConfirm').value;
+  const msg = document.getElementById('secMsg');
+
+  if (cur !== getPass()) {
+    msg.style.display = 'block';
+    msg.style.color = 'var(--red)';
+    msg.textContent = '⚠ Current password incorrect';
+    return;
+  }
+  if (nw !== cf || nw.length < 4) {
+    msg.style.display = 'block';
+    msg.style.color = 'var(--red)';
+    msg.textContent = '⚠ Passwords do not match or too short';
+    return;
+  }
+  localStorage.setItem(ADMIN_PASS_KEY, nw);
+  msg.style.display = 'block';
+  msg.style.color = 'var(--green)';
+  msg.textContent = '✓ Password updated successfully';
+  document.getElementById('secCurrent').value = '';
+  document.getElementById('secNew').value = '';
+  document.getElementById('secConfirm').value = '';
+}
+
+// =====================
+// STORAGE
+// =====================
+function save(key, val) {
+  localStorage.setItem('portfolio_' + key, JSON.stringify(val));
+}
+
+function load(key, def) {
+  const d = localStorage.getItem('portfolio_' + key);
+  return d ? JSON.parse(d) : def;
+}
+
+// =====================
+// TABS
+// =====================
+function showTab(name) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// =====================
+// TOAST
+// =====================
+function showToast(msg) {
+  const t = document.getElementById('saveToast');
+  t.textContent = '✓ ' + (msg || 'Saved successfully');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// =====================
+// PREVIEW URL
+// =====================
+function previewUrl(inputId, previewId) {
+  const url = document.getElementById(inputId).value;
+  const prev = document.getElementById(previewId);
+  if (!url) { prev.innerHTML = '<div class="placeholder-text">Preview</div>'; return; }
+  if (url.match(/\.(mp4|webm|mov)$/i)) {
+    prev.innerHTML = `<video src="${url}" style="width:100%;height:100%;object-fit:cover" muted></video>`;
+  } else {
+    prev.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.innerHTML='<div class=\\'placeholder-text\\'>Invalid URL</div>'">`;
+  }
+}
+
+function previewQuickUrl(url) {
+  const prev = document.getElementById('quickPreview');
+  if (!url) { prev.innerHTML = '<div class="placeholder-text">Preview</div>'; return; }
+  if (url.match(/\.(mp4|webm|mov)$/i)) {
+    prev.innerHTML = `<video src="${url}" style="width:100%;height:100%;object-fit:cover" muted></video>`;
+  } else {
+    prev.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.innerHTML='<div class=\\'placeholder-text\\'>Bad URL</div>'">`;
+  }
+}
+
+// =====================
+// WORKS
+// =====================
+let works = [];
+
+const DEFAULT_WORKS = [
+  { id: 1, title: 'Cinematic Reel 2024', cat: 'Video Editing', type: 'video', thumb: '', video: '', tags: 'cinematic, reel', year: '2024', client: '', featured: 'yes' },
+  { id: 2, title: 'Urban Photography Series', cat: 'Photography', type: 'photo', thumb: '', video: '', tags: 'urban, street', year: '2024', client: '', featured: 'no' },
+  { id: 3, title: 'Brand Identity Film', cat: 'Motion Design', type: 'design', thumb: '', video: '', tags: 'brand, motion', year: '2023', client: '', featured: 'no' },
+];
+
+function loadWorks() {
+  works = load('works', DEFAULT_WORKS);
+  renderWorksList();
+  renderRecentWorks();
+  document.getElementById('worksTotal').textContent = works.length;
+  document.getElementById('statWorksCount').textContent = works.length;
+}
+
+function renderWorksList() {
+  const list = document.getElementById('worksList');
+  list.innerHTML = works.map(w => `
+    <div class="work-row">
+      ${w.thumb
+        ? `<img class="work-row-thumb" src="${w.thumb}" onerror="this.style.background='var(--bg4)'">`
+        : `<div class="work-row-thumb" style="background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.2rem">${w.type === 'video' ? '▶' : w.type === 'photo' ? '◈' : '◉'}</div>`
+      }
+      <div class="work-row-title">${w.title}</div>
+      <div class="work-row-cat">${w.cat}</div>
+      <span class="badge badge-${w.type}">${w.type}</span>
+      <div class="work-row-actions">
+        <button class="btn btn-sm btn-outline" onclick="editWork(${w.id})">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteWork(${w.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('worksTotal').textContent = works.length;
+  document.getElementById('statWorksCount').textContent = works.length;
+}
+
+function renderRecentWorks() {
+  const tbody = document.getElementById('recentWorksTbody');
+  tbody.innerHTML = works.slice(0, 6).map(w => `
+    <tr>
+      <td>${w.thumb ? `<img src="${w.thumb}" style="width:60px;height:38px;object-fit:cover">` : '<div style="width:60px;height:38px;background:var(--bg3);display:flex;align-items:center;justify-content:center;color:var(--muted)">' + (w.type==='video'?'▶':'◈') + '</div>'}</td>
+      <td>${w.title}</td>
+      <td style="color:var(--gold);font-size:0.7rem">${w.cat}</td>
+      <td><span class="badge badge-${w.type}">${w.type}</span></td>
+      <td>
+        <button class="btn btn-sm btn-danger" onclick="deleteWork(${w.id})">✕</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function showAddWorkForm() {
+  document.getElementById('addWorkForm').style.display = 'block';
+  document.getElementById('addWorkForm').scrollIntoView({ behavior: 'smooth' });
+  // Clear fields
+  ['wTitle','wThumb','wVideo','wDesc','wTags','wYear','wClient'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('wCat').selectedIndex = 0;
+  document.getElementById('wFeatured').selectedIndex = 1;
+}
+
+function hideAddWorkForm() {
+  document.getElementById('addWorkForm').style.display = 'none';
+}
+
+function saveWork() {
+  const title = document.getElementById('wTitle').value.trim();
+  if (!title) { alert('Please enter a project title'); return; }
+
+  const catEl = document.getElementById('wCat');
+  const catText = catEl.options[catEl.selectedIndex].text;
+  const catVal = catEl.value;
+
+  const work = {
+    id: Date.now(),
+    title,
+    cat: catText,
+    type: catVal === 'photo' ? 'photo' : catVal === 'design' || catVal === 'motion' ? 'design' : 'video',
+    thumb: document.getElementById('wThumb').value.trim(),
+    video: document.getElementById('wVideo').value.trim(),
+    desc: document.getElementById('wDesc').value.trim(),
+    tags: document.getElementById('wTags').value.trim(),
+    year: document.getElementById('wYear').value.trim() || '2024',
+    client: document.getElementById('wClient').value.trim(),
+    featured: document.getElementById('wFeatured').value
+  };
+
+  if (document.getElementById('wFeatured').value === 'yes') {
+    works.unshift(work);
+  } else {
+    works.push(work);
+  }
+
+  save('works', works);
+  renderWorksList();
+  renderRecentWorks();
+  hideAddWorkForm();
+  showToast('Work added to portfolio!');
+}
+
+function quickAddWork() {
+  const url = document.getElementById('quickUrl').value.trim();
+  const title = document.getElementById('quickTitle').value.trim();
+  const catEl = document.getElementById('quickCat');
+  const catText = catEl.options[catEl.selectedIndex].text;
+  const catVal = catEl.value;
+
+  if (!url || !title) { alert('Please fill in URL and Title'); return; }
+
+  const isVideo = url.match(/\.(mp4|webm|mov)$/i);
+  const work = {
+    id: Date.now(),
+    title,
+    cat: catText,
+    type: catVal === 'photo' ? 'photo' : catVal === 'design' || catVal === 'motion' ? 'design' : 'video',
+    thumb: isVideo ? '' : url,
+    video: isVideo ? url : '',
+    desc: '',
+    tags: catVal,
+    year: new Date().getFullYear().toString(),
+    client: '',
+    featured: 'no'
+  };
+
+  works.unshift(work);
+  save('works', works);
+  renderWorksList();
+  renderRecentWorks();
+
+  document.getElementById('quickUrl').value = '';
+  document.getElementById('quickTitle').value = '';
+  document.getElementById('quickPreview').innerHTML = '<div class="placeholder-text">Preview</div>';
+  showToast('Work added instantly!');
+}
+
+function deleteWork(id) {
+  if (!confirm('Delete this work?')) return;
+  works = works.filter(w => w.id !== id);
+  save('works', works);
+  renderWorksList();
+  renderRecentWorks();
+  showToast('Work deleted');
+}
+
+function editWork(id) {
+  const w = works.find(x => x.id === id);
+  if (!w) return;
+  showAddWorkForm();
+  document.getElementById('wTitle').value = w.title;
+  document.getElementById('wThumb').value = w.thumb || '';
+  document.getElementById('wVideo').value = w.video || '';
+  document.getElementById('wDesc').value = w.desc || '';
+  document.getElementById('wTags').value = w.tags || '';
+  document.getElementById('wYear').value = w.year || '';
+  document.getElementById('wClient').value = w.client || '';
+  // Delete old, save as new on submit
+  works = works.filter(x => x.id !== id);
+  save('works', works);
+}
+
+// =====================
+// SKILLS
+// =====================
+const DEFAULT_SKILLS = [
+  { icon: '🎬', name: 'Adobe Premiere Pro', level: 'Expert', pct: 97 },
+  { icon: '✨', name: 'After Effects', level: 'Expert', pct: 95 },
+  { icon: '🖌', name: 'Photoshop', level: 'Expert', pct: 96 },
+  { icon: '📐', name: 'Illustrator', level: 'Advanced', pct: 85 },
+  { icon: '🎨', name: 'DaVinci Resolve', level: 'Expert', pct: 92 },
+  { icon: '📦', name: 'Cinema 4D', level: 'Advanced', pct: 78 },
+  { icon: '🌐', name: 'Adobe XD / Figma', level: 'Advanced', pct: 80 },
+  { icon: '📷', name: 'Lightroom Classic', level: 'Expert', pct: 94 },
+  { icon: '🎵', name: 'Adobe Audition', level: 'Intermediate', pct: 70 },
+  { icon: '🖥', name: 'Final Cut Pro', level: 'Advanced', pct: 82 },
+  { icon: '🔲', name: 'InDesign', level: 'Advanced', pct: 76 },
+  { icon: '🎯', name: 'Motion Graphics', level: 'Expert', pct: 93 },
+  { icon: '🎞', name: 'Color Grading', level: 'Expert', pct: 95 },
+  { icon: '🔊', name: 'Sound Design', level: 'Advanced', pct: 75 },
+  { icon: '📡', name: '3D Compositing', level: 'Intermediate', pct: 68 },
+  { icon: '🏗', name: 'VFX / Green Screen', level: 'Advanced', pct: 82 },
+];
+
+let skillsData = [];
+
+function loadSkills() {
+  skillsData = load('skills', DEFAULT_SKILLS);
+  renderSkillsEditor();
+  document.getElementById('statSkillsCount').textContent = skillsData.length;
+}
+
+function renderSkillsEditor() {
+  const list = document.getElementById('skillsList');
+  list.innerHTML = skillsData.map((s, i) => `
+    <div class="skill-edit-row" id="skillRow${i}">
+      <input type="text" value="${s.icon}" placeholder="🎬" style="text-align:center;font-size:1.2rem" data-si="${i}" data-field="icon">
+      <input type="text" value="${s.name}" placeholder="Skill name" data-si="${i}" data-field="name">
+      <select data-si="${i}" data-field="level" style="background:var(--bg4);border:1px solid transparent;color:var(--text);font-family:'Montserrat',sans-serif;font-size:0.75rem;padding:8px;width:100%;outline:none;transition:border-color 0.2s">
+        <option ${s.level==='Expert'?'selected':''}>Expert</option>
+        <option ${s.level==='Advanced'?'selected':''}>Advanced</option>
+        <option ${s.level==='Intermediate'?'selected':''}>Intermediate</option>
+        <option ${s.level==='Beginner'?'selected':''}>Beginner</option>
+      </select>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="range" min="0" max="100" value="${s.pct}" data-si="${i}" data-field="pct" oninput="document.getElementById('pct${i}').textContent=this.value+'%'">
+        <span id="pct${i}" style="font-size:0.65rem;color:var(--gold);width:36px;text-align:right">${s.pct}%</span>
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="deleteSkill(${i})">✕</button>
+    </div>
+  `).join('');
+
+  // Bind inputs
+  list.querySelectorAll('input,select').forEach(el => {
+    el.addEventListener('input', () => {
+      const i = parseInt(el.dataset.si);
+      const field = el.dataset.field;
+      if (field === 'pct') skillsData[i][field] = parseInt(el.value);
+      else skillsData[i][field] = el.value;
+    });
+  });
+}
+
+function addSkillRow() {
+  skillsData.push({ icon: '⭐', name: 'New Skill', level: 'Advanced', pct: 80 });
+  renderSkillsEditor();
+}
+
+function deleteSkill(i) {
+  skillsData.splice(i, 1);
+  renderSkillsEditor();
+}
+
+// =====================
+// EXPERIENCE
+// =====================
+const DEFAULT_EXP = [
+  { year: '2022 — Present', role: 'Senior Video Editor & Motion Designer', company: 'Freelance', desc: 'Working with international brands, music artists, and production companies. Delivering high-end commercial content.' },
+  { year: '2020 — 2022', role: 'Video Editor & Graphic Designer', company: 'Creative Studio', desc: 'Led post-production for advertising campaigns, corporate films, and social media content.' },
+  { year: '2019 — 2020', role: 'Junior Editor & Cameraman', company: 'Media Production', desc: 'Started professional career shooting and editing content for TV commercials and branded videos.' },
+];
+
+let expData = [];
+
+function loadExp() {
+  expData = load('experience', DEFAULT_EXP);
+  renderExpEditor();
+}
+
+function renderExpEditor() {
+  const list = document.getElementById('expList');
+  list.innerHTML = expData.map((e, i) => `
+    <div style="background:var(--bg3);border:1px solid var(--border);padding:24px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <span style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold)">Entry ${i+1}</span>
+        <button class="btn btn-sm btn-danger" onclick="deleteExp(${i})">✕ Remove</button>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Period (e.g. 2022 — Present)</label>
+          <input type="text" value="${e.year}" oninput="expData[${i}].year=this.value">
+        </div>
+        <div class="field">
+          <label>Role / Position</label>
+          <input type="text" value="${e.role}" oninput="expData[${i}].role=this.value">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Company / Client</label>
+          <input type="text" value="${e.company}" oninput="expData[${i}].company=this.value">
+        </div>
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea oninput="expData[${i}].desc=this.value">${e.desc}</textarea>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addExpEntry() {
+  expData.unshift({ year: '2024 — Present', role: 'New Position', company: 'Company Name', desc: 'Description...' });
+  renderExpEditor();
+}
+
+function deleteExp(i) {
+  expData.splice(i, 1);
+  renderExpEditor();
+}
+
+// =====================
+// SAVE SECTIONS
+// =====================
+function saveSection(section) {
+  if (section === 'skills') {
+    save('skills', skillsData);
+    document.getElementById('statSkillsCount').textContent = skillsData.length;
+  }
+  if (section === 'experience') {
+    save('experience', expData);
+  }
+  if (section === 'about') {
+    save('about', {
+      name: document.getElementById('aName').value,
+      title: document.getElementById('aTitle').value,
+      years: document.getElementById('aYears').value,
+      projects: document.getElementById('aProjects').value,
+      bio: document.getElementById('aBio').value,
+      text: document.getElementById('aText').value,
+      photo: document.getElementById('aPhoto').value,
+    });
+  }
+  if (section === 'contact') {
+    save('contact', {
+      email: document.getElementById('cEmail').value,
+      phone: document.getElementById('cPhone').value,
+      location: document.getElementById('cLocation').value,
+      status: document.getElementById('cStatus').value,
+    });
+  }
+  if (section === 'site') {
+    save('site', {
+      title: document.getElementById('sTitle').value,
+      logo: document.getElementById('sLogo').value,
+      meta: document.getElementById('sMeta').value,
+      color: document.getElementById('sColor').value,
+      avail: document.getElementById('sAvail').value,
+    });
+  }
+  if (section === 'stats') {
+    save('stats', {
+      s1n: document.getElementById('stat1n').value,
+      s1l: document.getElementById('stat1l').value,
+      s2n: document.getElementById('stat2n').value,
+      s2l: document.getElementById('stat2l').value,
+      s3n: document.getElementById('stat3n').value,
+      s3l: document.getElementById('stat3l').value,
+    });
+  }
+  if (section === 'social') {
+    save('social', {
+      instagram: document.getElementById('soInsta').value,
+      telegram: document.getElementById('soTg').value,
+      youtube: document.getElementById('soYt').value,
+      behance: document.getElementById('soBe').value,
+      vimeo: document.getElementById('soVm').value,
+      linkedin: document.getElementById('soLi').value,
+    });
+  }
+  showToast();
+}
+
+// =====================
+// LOAD ALL DATA
+// =====================
+function loadAllData() {
+  loadWorks();
+  loadSkills();
+  loadExp();
+
+  // About
+  const ab = load('about', {});
+  if (ab.name) document.getElementById('aName').value = ab.name;
+  if (ab.title) document.getElementById('aTitle').value = ab.title;
+  if (ab.years) document.getElementById('aYears').value = ab.years;
+  if (ab.projects) document.getElementById('aProjects').value = ab.projects;
+  if (ab.bio) document.getElementById('aBio').value = ab.bio;
+  if (ab.text) document.getElementById('aText').value = ab.text;
+  if (ab.photo) document.getElementById('aPhoto').value = ab.photo;
+
+  // Contact
+  const ct = load('contact', {});
+  if (ct.email) document.getElementById('cEmail').value = ct.email;
+  if (ct.phone) document.getElementById('cPhone').value = ct.phone;
+  if (ct.location) document.getElementById('cLocation').value = ct.location;
+
+  // Social
+  const so = load('social', {});
+  if (so.instagram) document.getElementById('soInsta').value = so.instagram;
+  if (so.telegram) document.getElementById('soTg').value = so.telegram;
+  if (so.youtube) document.getElementById('soYt').value = so.youtube;
+  if (so.behance) document.getElementById('soBe').value = so.behance;
+  if (so.vimeo) document.getElementById('soVm').value = so.vimeo;
+  if (so.linkedin) document.getElementById('soLi').value = so.linkedin;
+
+  // Stats
+  const st = load('stats', {});
+  if (st.s1n) document.getElementById('stat1n').value = st.s1n;
+  if (st.s1l) document.getElementById('stat1l').value = st.s1l;
+  if (st.s2n) document.getElementById('stat2n').value = st.s2n;
+  if (st.s2l) document.getElementById('stat2l').value = st.s2l;
+  if (st.s3n) document.getElementById('stat3n').value = st.s3n;
+  if (st.s3l) document.getElementById('stat3l').value = st.s3l;
+}
+
+// =====================
+// EXPORT / IMPORT
+// =====================
+function exportData() {
+  const allData = {
+    works: load('works', []),
+    skills: load('skills', []),
+    experience: load('experience', []),
+    about: load('about', {}),
+    contact: load('contact', {}),
+    social: load('social', {}),
+    site: load('site', {}),
+    stats: load('stats', {}),
+  };
+  const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rodion-portfolio-backup.json';
+  a.click();
+}
+
+function importDataPrompt() {
+  document.getElementById('importFile').click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      Object.entries(data).forEach(([k, v]) => save(k, v));
+      loadAllData();
+      showToast('Data imported successfully!');
+    } catch {
+      alert('Invalid JSON file');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetAll() {
+  if (!confirm('Are you sure? This will reset ALL content to defaults.')) return;
+  const keys = ['works','skills','experience','about','contact','social','site','stats'];
+  keys.forEach(k => localStorage.removeItem('portfolio_' + k));
+  loadAllData();
+  showToast('Content reset to defaults');
+}
+</script>
+</body>
+</html>
